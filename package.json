@@ -1,0 +1,29 @@
+{
+  "name": "aiapitesting",
+  "version": "1.0.0",
+  "description": "AI-Powered API Test Intelligence Platform",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "generate": "node src/phase1/cli.js",
+    "generate:sample": "node src/phase1/cli.js --spec samples/petstore.yaml --output output/test-definitions",
+    "execute": "node src/phase2/cli.js",
+    "execute:sample": "node src/phase2/cli.js --manifest output/test-definitions/manifest.json --base-url https://petstore3.swagger.io/api/v3 --output output/reports",
+    "report": "node src/phase2/cli.js --manifest output/test-definitions/manifest.json --output output/reports",
+    "test:unit": "node src/phase1/__tests__/phase1.test.js",
+    "test": "npm run test:unit"
+  },
+  "keywords": ["api-testing", "ai", "swagger", "openapi", "playwright"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@apidevtools/swagger-parser": "^12.1.0",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "chalk": "^5.6.2",
+    "dotenv": "^17.4.2",
+    "js-yaml": "^4.1.1",
+    "openai": "^6.35.0",
+    "uuid": "^14.0.0"
+  }
+}

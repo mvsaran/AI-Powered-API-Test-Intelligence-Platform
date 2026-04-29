@@ -1,0 +1,323 @@
+{
+  "id": "petstore-api",
+  "name": "Petstore API - Full Test Suite",
+  "apiTitle": "Petstore API",
+  "apiVersion": "1.0.0",
+  "baseUrl": "https://api.petstore.example.com/v1",
+  "specFile": "/path/to/samples/petstore.yaml",
+  "generatedAt": "2024-01-15T09:30:00.000Z",
+  "stats": {
+    "total": 42,
+    "byCategory": {
+      "positive": 6,
+      "negative_missing_field": 8,
+      "negative_invalid_type": 10,
+      "negative_boundary": 9,
+      "negative_auth": 5,
+      "negative_business_logic": 4
+    },
+    "byPriority": {
+      "P1": 6,
+      "P2": 12,
+      "P3": 15,
+      "P4": 7,
+      "P5": 2
+    }
+  },
+  "testCases": [
+    {
+      "id": "createPet_tc_001",
+      "operationId": "createPet",
+      "name": "Create pet - valid dog with all fields",
+      "description": "Verifies that a new pet can be created with all valid fields including optional ones",
+      "category": "positive",
+      "method": "POST",
+      "path": "/pets",
+      "pathParams": {},
+      "queryParams": {},
+      "headers": {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Authorization": "Bearer {{authToken}}"
+      },
+      "body": {
+        "name": "Buddy",
+        "status": "available",
+        "species": "Dog",
+        "age": 3,
+        "tags": ["friendly", "vaccinated"]
+      },
+      "expectedStatusCode": 201,
+      "assertions": [
+        {
+          "type": "status_code",
+          "expected": 201,
+          "operator": "eq",
+          "description": "Response should be 201 Created"
+        },
+        {
+          "type": "response_time",
+          "expected": 5000,
+          "operator": "lte",
+          "description": "Response should complete within 5 seconds for write operations"
+        },
+        {
+          "type": "body_field",
+          "field": "$.id",
+          "operator": "exists",
+          "description": "Created pet must have a server-generated ID"
+        },
+        {
+          "type": "body_field",
+          "field": "$.name",
+          "expected": "Buddy",
+          "operator": "eq",
+          "description": "Returned pet name must match submitted name"
+        },
+        {
+          "type": "body_field",
+          "field": "$.status",
+          "expected": "available",
+          "operator": "eq",
+          "description": "Returned status must match submitted status"
+        },
+        {
+          "type": "schema",
+          "description": "Response body must conform to the Pet schema"
+        }
+      ],
+      "tags": ["pets", "create", "smoke"],
+      "priority": 1,
+      "metadata": {
+        "generatedBy": "AITestGenerator",
+        "model": "gpt-4o",
+        "generatedAt": "2024-01-15T09:30:00.000Z",
+        "specPath": "/pets"
+      }
+    },
+    {
+      "id": "createPet_tc_002",
+      "operationId": "createPet",
+      "name": "Create pet - missing required 'name' field",
+      "description": "Verifies that the API returns 400/422 when the required 'name' field is omitted",
+      "category": "negative_missing_field",
+      "method": "POST",
+      "path": "/pets",
+      "pathParams": {},
+      "queryParams": {},
+      "headers": {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Authorization": "Bearer {{authToken}}"
+      },
+      "body": {
+        "status": "available"
+      },
+      "expectedStatusCode": 422,
+      "assertions": [
+        {
+          "type": "status_code",
+          "expected": 422,
+          "operator": "eq",
+          "description": "API must reject request missing required 'name' field with 422"
+        },
+        {
+          "type": "response_time",
+          "expected": 5000,
+          "operator": "lte",
+          "description": "Even error responses should be timely"
+        },
+        {
+          "type": "body_field",
+          "field": "$.errors",
+          "operator": "exists",
+          "description": "Response should include validation error details"
+        },
+        {
+          "type": "body_field",
+          "field": "$.errors[0].field",
+          "expected": "name",
+          "operator": "eq",
+          "description": "Error should reference the 'name' field"
+        }
+      ],
+      "tags": ["pets", "create", "negative", "validation"],
+      "priority": 2,
+      "metadata": {
+        "generatedBy": "AITestGenerator",
+        "model": "gpt-4o",
+        "generatedAt": "2024-01-15T09:30:00.000Z",
+        "specPath": "/pets"
+      }
+    },
+    {
+      "id": "createPet_tc_003",
+      "operationId": "createPet",
+      "name": "Create pet - unauthenticated request",
+      "description": "Verifies that the API returns 401 when no authorization token is provided",
+      "category": "negative_auth",
+      "method": "POST",
+      "path": "/pets",
+      "pathParams": {},
+      "queryParams": {},
+      "headers": {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      "body": {
+        "name": "Shadow",
+        "status": "available"
+      },
+      "expectedStatusCode": 401,
+      "assertions": [
+        {
+          "type": "status_code",
+          "expected": 401,
+          "operator": "eq",
+          "description": "Unauthenticated request must return 401 Unauthorized"
+        },
+        {
+          "type": "response_time",
+          "expected": 2000,
+          "operator": "lte",
+          "description": "Auth failures should be rejected quickly"
+        }
+      ],
+      "tags": ["pets", "create", "auth", "security"],
+      "priority": 1,
+      "metadata": {
+        "generatedBy": "AITestGenerator",
+        "model": "gpt-4o",
+        "generatedAt": "2024-01-15T09:30:00.000Z",
+        "specPath": "/pets"
+      }
+    },
+    {
+      "id": "createPet_tc_004",
+      "operationId": "createPet",
+      "name": "Create pet - name exceeds maxLength of 100",
+      "description": "Verifies boundary condition: name field with 101 characters should be rejected",
+      "category": "negative_boundary",
+      "method": "POST",
+      "path": "/pets",
+      "pathParams": {},
+      "queryParams": {},
+      "headers": {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Authorization": "Bearer {{authToken}}"
+      },
+      "body": {
+        "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": "available"
+      },
+      "expectedStatusCode": 422,
+      "assertions": [
+        {
+          "type": "status_code",
+          "expected": 422,
+          "operator": "eq",
+          "description": "101-char name must be rejected with 422"
+        },
+        {
+          "type": "response_time",
+          "expected": 5000,
+          "operator": "lte",
+          "description": "Validation error should respond promptly"
+        }
+      ],
+      "tags": ["pets", "create", "boundary", "validation"],
+      "priority": 2,
+      "metadata": {
+        "generatedBy": "AITestGenerator",
+        "model": "gpt-4o",
+        "generatedAt": "2024-01-15T09:30:00.000Z",
+        "specPath": "/pets"
+      }
+    },
+    {
+      "id": "createPet_tc_005",
+      "operationId": "createPet",
+      "name": "Create pet - invalid enum value for status",
+      "description": "Verifies that status field rejects values outside the enum [available, pending, sold]",
+      "category": "negative_invalid_type",
+      "method": "POST",
+      "path": "/pets",
+      "pathParams": {},
+      "queryParams": {},
+      "headers": {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Authorization": "Bearer {{authToken}}"
+      },
+      "body": {
+        "name": "Max",
+        "status": "retired"
+      },
+      "expectedStatusCode": 422,
+      "assertions": [
+        {
+          "type": "status_code",
+          "expected": 422,
+          "operator": "eq",
+          "description": "Invalid enum value 'retired' must be rejected"
+        }
+      ],
+      "tags": ["pets", "create", "negative", "enum"],
+      "priority": 2,
+      "metadata": {
+        "generatedBy": "AITestGenerator",
+        "model": "gpt-4o",
+        "generatedAt": "2024-01-15T09:30:00.000Z",
+        "specPath": "/pets"
+      }
+    },
+    {
+      "id": "listPets_tc_001",
+      "operationId": "listPets",
+      "name": "List pets - default pagination",
+      "description": "Verifies listing pets without parameters returns defaults (up to 20 pets)",
+      "category": "positive",
+      "method": "GET",
+      "path": "/pets",
+      "pathParams": {},
+      "queryParams": {},
+      "headers": {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      "body": null,
+      "expectedStatusCode": 200,
+      "assertions": [
+        {
+          "type": "status_code",
+          "expected": 200,
+          "operator": "eq",
+          "description": "Response should be 200 OK"
+        },
+        {
+          "type": "response_time",
+          "expected": 2000,
+          "operator": "lte",
+          "description": "List operation must complete within 2 seconds"
+        },
+        {
+          "type": "not_empty",
+          "description": "Response body must not be empty"
+        },
+        {
+          "type": "schema",
+          "description": "Response must be an array conforming to Pet[] schema"
+        }
+      ],
+      "tags": ["pets", "list", "smoke"],
+      "priority": 1,
+      "metadata": {
+        "generatedBy": "AITestGenerator",
+        "model": "gpt-4o",
+        "generatedAt": "2024-01-15T09:30:00.000Z",
+        "specPath": "/pets"
+      }
+    }
+  ]
+}
